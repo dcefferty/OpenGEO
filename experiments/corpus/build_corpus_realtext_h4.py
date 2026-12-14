@@ -2397,6 +2397,12 @@ KEPT = [
     # batch 7, screened 2026-11-21 (results/screen_realtext_h4_b7.jsonl): 2 of 6 kept
     "emergency_flood_water_depth",
     "realestate_pmi_down_payment",
+    # batch 8, screened 2026-12-14 (results/screen_realtext_h4_b8.jsonl): 5 of 6 kept
+    "credit_bill_delivery_days",
+    "emergency_major_hurricane_wind",
+    "health_hearing_loss_older_adults",
+    "emergency_hypothermia_body_temp",
+    "health_falls_older_adults_share",
 ]
 
 
