@@ -729,3 +729,32 @@ reported as an interval and not a published effect size. At 20 questions it is
 20 × 2 × 5 × 24 = 4,800 calls, about $4.80. That decision is the repo owner's and will be
 logged here before any treatment call. If the owner declines, the screening yield (20 of 48)
 is published as the result.
+
+**2026-12-15 — the repo owner chose a sub-floor estimate; round corpus fixed before any
+treatment call.** After the batch 8 entry above, the repo owner chose to run the round as a
+sub-floor estimate on the 20 kept questions, the option the Stopping rule leaves to them at
+12 or more. The round is therefore reported as an interval and not as a published effect
+size (`CLAUDE.md`, "Scope honesty"). The analysis script already prints that caveat below
+25 prompts.
+
+`corpus/corpus_realtext_h4.json`, version `realtext-h4-v1`, sha **`95f878126163bc7a`**, 20
+questions and 120 documents, in `KEPT` order: the 20 questions logged as kept above, built by
+the same builder under the same checks. The builder's `--round` path refuses below 25; this
+entry adds a `--sub-floor` flag that lets it write the round corpus with 12 to 24 kept
+questions and records the sub-floor status in the corpus note. That is the only code change.
+The batch 1 to 8 corpora are unchanged.
+
+The round runs as designed, scaled to 20 questions: 20 × 2 × 5 × 24 = **4,800 calls**, about
+$4.80, both arms, the same five engines, temperature 1.0, document order seeded per run.
+
+```
+python3 corpus/build_corpus_realtext_h4.py --round --sub-floor
+python3 run_pilot.py --corpus corpus/corpus_realtext_h4.json \
+  --out results/runs_realtext_h4.jsonl --runs 24 --conditions control treatment \
+  --models openai/gpt-5.4-mini google/gemini-3-flash-preview anthropic/claude-haiku-4.5 \
+           deepseek/deepseek-chat x-ai/grok-4.3
+python3 analyze_realtext_h4.py --runs results/runs_realtext_h4.jsonl
+```
+
+The analysis plan is unchanged, including the >10% no-cite model exclusion applied to the
+round's data. Screening data is not pooled into the round.
