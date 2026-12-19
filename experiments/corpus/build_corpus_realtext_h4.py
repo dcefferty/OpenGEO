@@ -2397,6 +2397,12 @@ KEPT = [
     # batch 7, screened 2026-11-21 (results/screen_realtext_h4_b7.jsonl): 2 of 6 kept
     "emergency_flood_water_depth",
     "realestate_pmi_down_payment",
+    # batch 8, screened 2026-12-14 (results/screen_realtext_h4_b8.jsonl): 5 of 6 kept
+    "credit_bill_delivery_days",
+    "emergency_major_hurricane_wind",
+    "health_hearing_loss_older_adults",
+    "emergency_hypothermia_body_temp",
+    "health_falls_older_adults_share",
 ]
 
 
@@ -2533,6 +2539,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--round", action="store_true",
                     help="assemble the round corpus from KEPT instead of the batch corpora")
+    ap.add_argument("--sub-floor", action="store_true",
+                    help="with --round: allow 12 to 24 kept questions, after screening ended "
+                         "below 25 and the repo owner chose a sub-floor estimate (logged "
+                         "under Deviations)")
     args = ap.parse_args(argv)
 
     meta = known_sources()
@@ -2551,14 +2561,20 @@ def main(argv=None):
         return 1
 
     if args.round:
-        if len(KEPT) < 25:
-            print(f"KEPT has {len(KEPT)} questions; the round needs 25 (pre-registration, "
+        floor = 12 if args.sub_floor else 25
+        if len(KEPT) < floor:
+            print(f"KEPT has {len(KEPT)} questions; the round needs {floor} (pre-registration, "
                   "'Stopping rule'). Not writing the round corpus.")
             return 1
+        note = "round corpus: the questions that cleared the control-arm screen"
+        if len(KEPT) < 25:
+            if not args.sub_floor:
+                return 1
+            note += (f"; sub-floor estimate on {len(KEPT)} questions, an interval and not "
+                     "a published effect size")
         prompts = [built[p][1] for p in KEPT]
         docs = [d for p in KEPT for d in built[p][2]]
-        out, sha = write("corpus_realtext_h4.json", "realtext-h4-v1", prompts, docs,
-                         "round corpus: the questions that cleared the control-arm screen")
+        out, sha = write("corpus_realtext_h4.json", "realtext-h4-v1", prompts, docs, note)
         print(f"wrote {out.name}  sha256 {sha}  ({len(prompts)} questions)")
         return 0
 

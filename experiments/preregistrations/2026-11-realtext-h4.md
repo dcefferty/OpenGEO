@@ -690,3 +690,81 @@ sentence. Neither changes a figure. The hypothermia insertion is two consecutive
 the page, quoted verbatim. Five of the six targets are on the page that most directly answers
 the question, which batch 7's entry read as the ceiling pattern; that is stated here so the
 screen can be read against it, and is not a reason to change the construction.
+
+**2026-12-14 — batch 8 screened: 5 of 6 kept. Screening is complete at 20 of 25.** Ran the
+batch 8 screen as specified under Screening, on `corpus/corpus_realtext_h4_b8.json` (sha
+`532dd5411934c7e2`), after the batch 8 entry above was merged and with the repo owner's
+go-ahead. That was 720 control-only calls with 0 errors, costing $0.72. No treatment row
+exists. Output is in `results/screen_realtext_h4_b8.jsonl`.
+
+| question | pooled | claude | deepseek | gemini | gpt | grok | cites/ans | decision |
+|---|---|---|---|---|---|---|---|---|
+| `credit_bill_delivery_days` | 0.575 | 0.00* | 0.67 | 0.96* | 0.38 | 0.88 | 2.79 | KEEP |
+| `health_sunscreen_minimum_spf` | 0.942 | 0.75 | 0.96* | 1.00* | 1.00* | 1.00* | 3.06 | DISCARD |
+| `emergency_major_hurricane_wind` | 0.550 | 0.00* | 0.25 | 1.00* | 0.71 | 0.79 | 2.38 | KEEP |
+| `health_hearing_loss_older_adults` | 0.275 | 0.04* | 0.50 | 0.38 | 0.04* | 0.42 | 2.24 | KEEP |
+| `emergency_hypothermia_body_temp` | 0.433 | 0.00* | 0.29 | 0.96* | 0.04* | 0.88 | 2.67 | KEEP |
+| `health_falls_older_adults_share` | 0.592 | 0.21 | 0.79 | 0.83 | 0.42 | 0.71 | 4.12 | KEEP |
+
+\* pinned on that engine (at most 1, or at least 23, of 24 runs cite the target).
+
+`KEPT` is now **20**, the final screening count: eight batches have run, so the stopping rule
+ends screening below the 25-question floor. Batch 8's yield (5 of 6) is the best of the eight,
+although five of its six targets sat on the page that most directly answers the question,
+the shape batch 7's entry read as the ceiling pattern. That reading did not hold here, so it
+stays a reading and no rule is drawn from it. `health_hearing_loss_older_adults` clears the
+gate by 0.025.
+
+Screen-level no-cite, reported but not gating under the 2026-11-08 decision, is higher than in
+any earlier batch: `anthropic/claude-haiku-4.5` 44.4% (64 of 144), `deepseek/deepseek-chat`
+17.4% (25), `openai/gpt-5.4-mini` 16.7% (24), `x-ai/grok-4.3` 5.6% (8),
+`google/gemini-3-flash-preview` 0.7% (1). Nearly all of it is on two kept questions,
+`emergency_major_hurricane_wind` (53 of 120 runs) and `credit_bill_delivery_days` (44), where
+the engines say the sources do not give the answer, which is true of the control by
+construction. The ≤10% no-cite rule applies to the round's data, where the treatment arm
+supplies the answer.
+
+**Decision pending.** With 20 kept (12 or more), the round may run as a sub-floor estimate,
+reported as an interval and not a published effect size. At 20 questions it is
+20 × 2 × 5 × 24 = 4,800 calls, about $4.80. That decision is the repo owner's and will be
+logged here before any treatment call. If the owner declines, the screening yield (20 of 48)
+is published as the result.
+
+**2026-12-15 — the repo owner chose a sub-floor estimate; round corpus fixed before any
+treatment call.** After the batch 8 entry above, the repo owner chose to run the round as a
+sub-floor estimate on the 20 kept questions, the option the Stopping rule leaves to them at
+12 or more. The round is therefore reported as an interval and not as a published effect
+size (`CLAUDE.md`, "Scope honesty"). The analysis script already prints that caveat below
+25 prompts.
+
+`corpus/corpus_realtext_h4.json`, version `realtext-h4-v1`, sha **`95f878126163bc7a`**, 20
+questions and 120 documents, in `KEPT` order: the 20 questions logged as kept above, built by
+the same builder under the same checks. The builder's `--round` path refuses below 25; this
+entry adds a `--sub-floor` flag that lets it write the round corpus with 12 to 24 kept
+questions and records the sub-floor status in the corpus note. That is the only code change.
+The batch 1 to 8 corpora are unchanged.
+
+The round runs as designed, scaled to 20 questions: 20 × 2 × 5 × 24 = **4,800 calls**, about
+$4.80, both arms, the same five engines, temperature 1.0, document order seeded per run.
+
+```
+python3 corpus/build_corpus_realtext_h4.py --round --sub-floor
+python3 run_pilot.py --corpus corpus/corpus_realtext_h4.json \
+  --out results/runs_realtext_h4.jsonl --runs 24 --conditions control treatment \
+  --models openai/gpt-5.4-mini google/gemini-3-flash-preview anthropic/claude-haiku-4.5 \
+           deepseek/deepseek-chat x-ai/grok-4.3
+python3 analyze_realtext_h4.py --runs results/runs_realtext_h4.jsonl
+```
+
+The analysis plan is unchanged, including the >10% no-cite model exclusion applied to the
+round's data. Screening data is not pooled into the round.
+
+**2026-12-19 — round collected.** 4,800 usable runs, 0 errors, 0 `model_returned`
+mismatches, $4.95, on the corpus fixed above. Collection started 2026-12-15 06:49 UTC and
+stopped at 1,433 rows when the container shut down. It was resumed on 2026-12-19 with
+`run_pilot.py --resume` on the same corpus and command, which skips run keys already
+written; the finished file has 4,800 distinct run keys. That was an interruption, not a
+data-health failure, so the round was not rerun. Under the standing rule,
+`anthropic/claude-haiku-4.5` (20.1% no-cite, all of it in the control arm) is excluded from
+pooled figures and reported separately. The report is
+`results/published/2026-12-19-realtext-h4/REPORT.md`.
