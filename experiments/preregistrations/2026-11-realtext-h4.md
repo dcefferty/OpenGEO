@@ -758,3 +758,13 @@ python3 analyze_realtext_h4.py --runs results/runs_realtext_h4.jsonl
 
 The analysis plan is unchanged, including the >10% no-cite model exclusion applied to the
 round's data. Screening data is not pooled into the round.
+
+**2026-12-19 — round collected.** 4,800 usable runs, 0 errors, 0 `model_returned`
+mismatches, $4.95, on the corpus fixed above. Collection started 2026-12-15 06:49 UTC and
+stopped at 1,433 rows when the container shut down. It was resumed on 2026-12-19 with
+`run_pilot.py --resume` on the same corpus and command, which skips run keys already
+written; the finished file has 4,800 distinct run keys. That was an interruption, not a
+data-health failure, so the round was not rerun. Under the standing rule,
+`anthropic/claude-haiku-4.5` (20.1% no-cite, all of it in the control arm) is excluded from
+pooled figures and reported separately. The report is
+`results/published/2026-12-19-realtext-h4/REPORT.md`.
