@@ -12,6 +12,7 @@ it by hand.
 
 <!-- rounds:start -->
 
+- **2026-12-19 — realtext-h4** · [report](2026-12-19-realtext-h4/REPORT.md) · H4-RT
 - **2026-11-07 — trust** · [report](2026-11-07-trust/REPORT.md) · H10–H12
 - **2026-11-03 — conflict** · [report](2026-11-03-conflict/REPORT.md) · H13
 - **2026-10-25 — competition** · [report](2026-10-25-competition/REPORT.md) · H9
