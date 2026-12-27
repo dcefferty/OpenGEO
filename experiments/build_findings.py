@@ -238,6 +238,17 @@ def ctx_misattribution(f, L, A):
              low_judge=lo["judge"], high_judge=hi["judge"],
              low_ci=span(lo["ci"]), high_ci=span(hi["ci"]),
              sentences=num(sum(j["sentences"] for j in js)))
+    d = f["data"]
+    if "partial" in d:
+        # One judge: the grid shows unsupported, then partly supported (a detail no
+        # cited page states), instead of a lenient-to-strict range of two judges.
+        P = d["partial"]
+        c.update(low_pct=pct(lo["rate"], 1), partial_pct=pct(P["rate"]),
+                 partial_n=str(r0(P["rate"] * 100)), partial_ci=span(P["ci"]),
+                 high_n=str(r0(lo["rate"] * 100) + r0(P["rate"] * 100)))
+    if "superseded" in d:
+        old = sorted(d["superseded"]["judges"], key=lambda j: j["rate"])
+        c.update(old_low_pct=pct(old[0]["rate"]), old_high_pct=pct(old[-1]["rate"]))
     return c
 
 def ctx_calibration(f, L, A):
