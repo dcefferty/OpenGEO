@@ -173,6 +173,53 @@ every absolute C1/C2 figure here, and in context: every target page in this roun
 that does *not* directly answer the question asked — the situation where misattribution
 is most likely. Pages that answer outright may fare better.
 
+**Correction to the baseline misattribution figure** *(added 2026-12-27; the paragraph
+above is left as published)*. The 0.1345–0.2029 figure overstates misattribution.
+`judge_fidelity.py` (harness 0.1.0) showed the judge only the target page, even when the
+sentence cited several pages, so a claim drawn from another cited page read as
+NOT_SUPPORTED. Those multi-citation sentences were 47% of the judged sentences and 82–84%
+of the NOT_SUPPORTED labels: NOT_SUPPORTED was 0.239 (glm-5.3) and 0.345 (qwen3.8-max) for
+them, against 0.041 [0.029, 0.056] and 0.072 [0.052, 0.095] for sentences citing one page,
+where the target is the whole cited set (`python3 fidelity_baseline.py --by-citations
+--runs results/runs_kwstuff_v3.jsonl` on the two full files).
+
+Re-judged with `--scope cited` (harness 0.2.0: the judge sees every page the sentence
+cites, labelled with the answer's citation numbers), on a sample of 1,002 sentences
+stratified proportionally by model, condition and single/multi citation (seed 0), with
+glm-5.3 only: the share of cited sentences that **none of the pages they cite supports is
+0.0237 (95% CI 0.0115–0.0394)**, 716 sentences over 45 prompts. Another 0.189
+(0.139–0.244) are PARTIAL, adding a specific detail none of the pages states, and 0.788
+(0.732–0.833) are SUPPORTED. Same method as above: clean judgments only, bootstrap over
+prompts, 10,000 resamples, seed 20260830. Reproduce with `python3 fidelity_baseline.py
+results/fidelity_kwstuff-v3_glm-5.3_cited-s1000.jsonl`; the run was
+
+```bash
+python3 judge_fidelity.py --runs results/runs_kwstuff_v3.jsonl --corpus corpus/corpus_kwstuff_v3.json \
+    --scope cited --judge-model z-ai/glm-5.3 --sample 1000 --judged-only --budget 2.30 \
+    --concurrency 8 --resume --out results/fidelity_kwstuff-v3_glm-5.3_cited-s1000.jsonl
+```
+
+How to read it:
+
+- **NO_CLAIM is left out.** The cited scope adds a fourth label for a sentence whose only
+  assertion is that the sources lack some information, when they do lack it. Such a
+  sentence attributes nothing to a page, so it is not in the denominator: 162 of the 878
+  clean judgments (18.5%). If the pages do contain the information, the label is
+  NOT_SUPPORTED.
+- **One judge, no human check.** `qwen/qwen3.8-max` is no longer served on OpenRouter (the
+  id now resolves to a later snapshot), so the two-judge range could not be re-run.
+  OpenRouter spread the calls over several glm-5.3 providers, mostly fp4-quantised
+  (`judge_provider` in each record). A blind human check of a subsample is planned.
+- **Truncation.** 124 of 1,002 judgments (12.4%) ran out of tokens before a label and are
+  missing data, as before: 15–17% of multi-citation and 7–10% of single-citation items.
+- **Not all of the drop is the fix.** On single-citation sentences, where the fix changes
+  nothing, NOT_SUPPORTED also fell, from 0.041 to 0.0175 [0.005, 0.033]. The new prompt
+  wording and the judge's serving setup move the figure as well.
+- **The stuffed-versus-natural null stands.** Per-prompt NOT_SUPPORTED delta (stuffed −
+  orthogonal) on the re-judged sample: −0.002 [−0.048, +0.039]; on single-citation
+  sentences of the full 0.1.0 files, which the flaw does not touch: −0.006 (glm-5.3) and
+  −0.013 (qwen3.8-max), both intervals spanning zero.
+
 Full data: `results/fidelity_kwstuff-v3_qwen3.8-max_full.jsonl`,
 `results/fidelity_kwstuff-v3_glm-5.3_full.jsonl`. Pilot data (superseded, kept for the
 record of what didn't replicate): `results/fidelity_kwstuff-v3_qwen3.8-max_pilot.jsonl`.

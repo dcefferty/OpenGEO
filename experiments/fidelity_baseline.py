@@ -93,7 +93,7 @@ def summarise(path, rows=None):
     if len(all_rows) > len(rows):
         out["no_claim"] = {"n": len(all_rows) - len(rows),
                            "share_of_clean": (len(all_rows) - len(rows)) / len(all_rows)}
-    for label in ("NOT_SUPPORTED", "SUPPORTED"):
+    for label in ("NOT_SUPPORTED", "SUPPORTED", "PARTIAL"):
         boot = sorted(share([rng.choice(prompts) for _ in prompts], label)
                       for _ in range(RESAMPLES))
         out[label] = {"rate": share(prompts, label),

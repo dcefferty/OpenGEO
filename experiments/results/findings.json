@@ -1394,58 +1394,83 @@
       "kind": "misattribution",
       "evidence": [
         {
-          "label": "Two independent judges",
-          "style": "strong"
+          "label": "One AI judge, no human check yet",
+          "style": "early"
         }
       ],
-      "title": "Engines sometimes credit your page with things it doesn't say",
+      "title": "Engines rarely credit your page with things it doesn't say, but they often add details",
       "data": {
-        "metric": "share of cited sentences a judge finds the page does not support (NOT_SUPPORTED)",
-        "method": "fidelity_baseline.py \u2014 clean judgments only, last row per item, bootstrap over prompts, 10,000 resamples, seed 20260830",
+        "metric": "share of cited sentences that none of the pages they cite supports (NOT_SUPPORTED), judged against every cited page",
+        "method": "judge_fidelity.py --scope cited (harness 0.2.0) on a 1,002-sentence proportional stratified sample; fidelity_baseline.py \u2014 clean judgments only, NO_CLAIM excluded, bootstrap over prompts, 10,000 resamples, seed 20260830",
         "judges": [
           {
             "judge": "glm-5.3",
             "model": "z-ai/glm-5.3",
-            "rate": 0.1345,
+            "rate": 0.0237,
             "ci": [
-              0.1048,
-              0.1701
+              0.0115,
+              0.0394
             ],
-            "sentences": 10316
-          },
-          {
-            "judge": "qwen3.8-max",
-            "model": "qwen/qwen3.8-max",
-            "rate": 0.2029,
-            "ci": [
-              0.1581,
-              0.2553
-            ],
-            "sentences": 10378
+            "sentences": 716
           }
-        ]
+        ],
+        "partial": {
+          "rate": 0.1885,
+          "ci": [
+            0.1386,
+            0.2438
+          ]
+        },
+        "no_claim": {
+          "n": 162,
+          "share_of_clean": 0.1845
+        },
+        "superseded": {
+          "note": "harness 0.1.0 judged multi-citation sentences against the target page only",
+          "judges": [
+            {
+              "judge": "glm-5.3",
+              "rate": 0.1345,
+              "ci": [
+                0.1048,
+                0.1701
+              ],
+              "sentences": 10316
+            },
+            {
+              "judge": "qwen3.8-max",
+              "rate": 0.2029,
+              "ci": [
+                0.1581,
+                0.2553
+              ],
+              "sentences": 10378
+            }
+          ]
+        }
       },
       "chart": {
         "type": "units",
-        "aria": "{low_n} per 100 cited sentences unsupported by the more lenient judge's count, {high_n} per 100 by the stricter judge's",
-        "legend_low": "<span class=\"big\">{low_n}</span>&nbsp; per 100 by the more lenient judge's count ({low_judge}, 95% CI {low_ci})",
-        "legend_high": "<span class=\"big\">{high_n}</span>&nbsp; per 100 by the stricter judge's count ({high_judge}, 95% CI {high_ci})",
-        "legend_rest": "supported, or partly supported, by the page"
+        "aria": "{low_n} per 100 cited sentences made a claim none of their cited pages supports, and {partial_n} more added a detail none of them states",
+        "legend_low": "<span class=\"big\">{low_n}</span>&nbsp; per 100 made a claim none of the cited pages supports ({low_judge}, 95% CI {low_ci})",
+        "legend_high": "<span class=\"big\">{partial_n}</span>&nbsp; per 100 added a detail, such as a number, that none of them states (95% CI {partial_ci})",
+        "legend_rest": "supported by the pages they cite"
       },
       "text": {
         "body": [
-          "Being cited isn't the same as being represented accurately. For every sentence that cited a page, we asked a separate model whether the page actually supports it. <b>Between {low_pct} and {high_pct} of cited sentences made a claim the page doesn't support</b>, depending on which model did the checking. These test pages don't directly answer the question asked \u2014 the situation where misattribution is most likely \u2014 so pages that do may fare better."
+          "Being cited isn't the same as being represented accurately. For a sample of sentences that cited a page, we asked a separate model whether the pages each sentence cites actually support it. <b>About {low_pct} made a claim none of those pages supports</b>, and another {partial_pct} added a specific detail, such as a number or a comparison, that none of them states. An earlier check put the unsupported share at {old_low_pct} to {old_high_pct}, but it compared each sentence with only one of the pages it cited, which overcounted. This is one AI judge with no human check yet, and these test pages don't directly answer the question asked, so read it as a first estimate."
         ],
-        "for_you": "Check what engines actually say when they cite you, not just whether they do.",
+        "for_you": "Check what engines actually say when they cite you, not just whether they do. The usual slip is an added detail, not an invented claim.",
         "prov": [
           "{sentences} judged sentences",
-          "ALCE-style entailment checking"
+          "checked against every cited page"
         ]
       },
       "provenance": {
         "round": "Group C follow-up to kwstuff-v3",
         "report": "experiments/results/published/2026-08-29-kwstuff-v3/REPORT.md",
         "data": [
+          "experiments/results/fidelity_kwstuff-v3_glm-5.3_cited-s1000.jsonl",
           "experiments/results/fidelity_kwstuff-v3_glm-5.3_full.jsonl",
           "experiments/results/fidelity_kwstuff-v3_qwen3.8-max_full.jsonl"
         ],
@@ -2126,8 +2151,8 @@
       "cards": [
         {
           "alias": "misattribution",
-          "title": "Engines sometimes credit you with things you didn't say",
-          "text": "When an answer cited a page, we checked each cited claim against the page. Between {misattribution_low_pct} and {misattribution_high_pct} of cited sentences said something the page doesn't support, depending on which model did the checking."
+          "title": "Engines rarely credit you with things you didn't say",
+          "text": "When an answer cited a page, we checked each cited claim against every page it cited. About {misattribution_low_pct} of cited sentences said something none of those pages supports, and {misattribution_partial_pct} added a detail they don't state. One AI model did the checking, with no human check yet."
         },
         {
           "alias": "calibration",
