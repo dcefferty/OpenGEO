@@ -34,7 +34,7 @@ Change in the share of answers citing the page, in percentage points, with 95% i
 
 **Being cited isn't the whole story.**
 
-- **Engines rarely credit you with things you didn't say.** When an answer cited a page, we checked each cited claim against every page it cited. About 2.4% of cited sentences said something none of those pages supports, and 19% added a detail they don't state. One AI model did the checking, with no human check yet.
+- **Engines rarely credit you with things you didn't say.** When an answer cited a page, we checked each cited claim against every page it cited. About 2.4% of cited sentences said something none of those pages supports, and 19% added a detail they don't state. An AI judge did the checking. In a blind check of 200 sentences, the project's author put it at about 3.5%. A second independent check has not been done yet.
 - **Tools that check the API may undercount you.** On 3 of 12 everyday questions, OpenAI's API cited nothing while chatgpt.com cited real sources. Most citation trackers query the API.
 - **The engines largely agree.** Engines agree with each other about which pages deserve a citation about as closely as one engine agrees with itself on a re-run. A page that earns citations from one tends to earn them from the others.
 - **A rival with different figures costs you some citations.** When a rival page stated different figures, a page was cited 20 points less often than when its figures agreed, mostly because of ChatGPT. Most answers stated both figures and cited each page for its own. A disputed figure was still cited 56 points more often than a vague page that stated none.

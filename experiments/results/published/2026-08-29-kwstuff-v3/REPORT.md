@@ -220,6 +220,24 @@ How to read it:
   sentences of the full 0.1.0 files, which the flaw does not touch: −0.006 (glm-5.3) and
   −0.013 (qwen3.8-max), both intervals spanning zero.
 
+**Human check of the corrected figure** *(added 2026-12-28)*. The project's author
+labelled 200 of the 1,002 re-judged sentences by hand, seeing each sentence and its cited
+pages but not the AI's label, with the same four labels and rules. The sample was
+stratified by the AI's outcome (all 17 clean NOT_SUPPORTED, 40 PARTIAL, 89 SUPPORTED, 30
+NO_CLAIM, 24 truncated; seed 20261227, `results/handcheck/draw_sample.py`) and is weighted
+back to the full 1,002, truncated items included. **Human NOT_SUPPORTED: 0.0350 (95% CI
+0.0169–0.0563)**; PARTIAL 0.182 (0.132–0.232); SUPPORTED 0.783 (0.729–0.835); NO_CLAIM
+15.4% of items, not in the denominator. Same bootstrap as above. On the 176 clean items
+the checker agreed with the AI on 152 (86%, Cohen's κ 0.787). Of the AI's 17
+NOT_SUPPORTED, the checker confirmed 11 (3 PARTIAL, 2 NO_CLAIM, 1 SUPPORTED), and found 4
+more among the AI's 40 PARTIAL and 1 among the truncated items. The checker rated 149
+labels high confidence, 49 medium and 2 low. Reproduce with `python3 handcheck_fidelity.py
+results/handcheck/handcheck_kwstuff-v3_cited-s1000_rater1.csv`.
+
+One checker, who is the project's author, is a limitation: no second independent check
+has been done yet. A 60-item subset was set aside for a second checker; it has not been
+labelled independently and is not reported.
+
 Full data: `results/fidelity_kwstuff-v3_qwen3.8-max_full.jsonl`,
 `results/fidelity_kwstuff-v3_glm-5.3_full.jsonl`. Pilot data (superseded, kept for the
 record of what didn't replicate): `results/fidelity_kwstuff-v3_qwen3.8-max_pilot.jsonl`.

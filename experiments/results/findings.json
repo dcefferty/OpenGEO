@@ -1394,7 +1394,7 @@
       "kind": "misattribution",
       "evidence": [
         {
-          "label": "One AI judge, no human check yet",
+          "label": "One AI judge, one blind human check",
           "style": "early"
         }
       ],
@@ -1447,6 +1447,29 @@
               "sentences": 10378
             }
           ]
+        },
+        "human": {
+          "checker": "the project's author, blind to the AI's labels",
+          "items": 200,
+          "rate": 0.035,
+          "ci": [
+            0.0169,
+            0.0563
+          ],
+          "partial": {
+            "rate": 0.1819,
+            "ci": [
+              0.1319,
+              0.2319
+            ]
+          },
+          "ai_agreement": {
+            "exact": 152,
+            "items": 176,
+            "kappa": 0.787
+          },
+          "method": "handcheck_fidelity.py \u2014 200 of the 1,002 judged sentences, stratified by the AI's label and weighted back to the full sample, truncated items included; NO_CLAIM excluded; bootstrap over prompts, 10,000 resamples, seed 20260830",
+          "second_checker": false
         }
       },
       "chart": {
@@ -1458,12 +1481,13 @@
       },
       "text": {
         "body": [
-          "Being cited isn't the same as being represented accurately. For a sample of sentences that cited a page, we asked a separate model whether the pages each sentence cites actually support it. <b>About {low_pct} made a claim none of those pages supports</b>, and another {partial_pct} added a specific detail, such as a number or a comparison, that none of them states. An earlier check put the unsupported share at {old_low_pct} to {old_high_pct}, but it compared each sentence with only one of the pages it cited, which overcounted. This is one AI judge with no human check yet, and these test pages don't directly answer the question asked, so read it as a first estimate."
+          "Being cited isn't the same as being represented accurately. For a sample of sentences that cited a page, we asked a separate model whether the pages each sentence cites actually support it. <b>About {low_pct} made a claim none of those pages supports</b>, and another {partial_pct} added a specific detail, such as a number or a comparison, that none of them states. An earlier check put the unsupported share at {old_low_pct} to {old_high_pct}, but it compared each sentence with only one of the pages it cited, which overcounted. An AI judge did the checking. In a blind check of {human_items} of those sentences, the project's author put the unsupported share at about {human_pct} (95% CI {human_ci}). A second independent check has not been done yet. These test pages don't directly answer the question asked, so read it as a first estimate."
         ],
         "for_you": "Check what engines actually say when they cite you, not just whether they do. The usual slip is an added detail, not an invented claim.",
         "prov": [
           "{sentences} judged sentences",
-          "checked against every cited page"
+          "checked against every cited page",
+          "{human_items} checked by hand"
         ]
       },
       "provenance": {
@@ -1472,7 +1496,8 @@
         "data": [
           "experiments/results/fidelity_kwstuff-v3_glm-5.3_cited-s1000.jsonl",
           "experiments/results/fidelity_kwstuff-v3_glm-5.3_full.jsonl",
-          "experiments/results/fidelity_kwstuff-v3_qwen3.8-max_full.jsonl"
+          "experiments/results/fidelity_kwstuff-v3_qwen3.8-max_full.jsonl",
+          "experiments/results/handcheck/handcheck_kwstuff-v3_cited-s1000_rater1.csv"
         ],
         "links": [
           {
@@ -1482,6 +1507,10 @@
           {
             "label": "computation",
             "path": "experiments/fidelity_baseline.py"
+          },
+          {
+            "label": "hand-check scoring",
+            "path": "experiments/handcheck_fidelity.py"
           }
         ]
       },
@@ -2152,7 +2181,7 @@
         {
           "alias": "misattribution",
           "title": "Engines rarely credit you with things you didn't say",
-          "text": "When an answer cited a page, we checked each cited claim against every page it cited. About {misattribution_low_pct} of cited sentences said something none of those pages supports, and {misattribution_partial_pct} added a detail they don't state. One AI model did the checking, with no human check yet."
+          "text": "When an answer cited a page, we checked each cited claim against every page it cited. About {misattribution_low_pct} of cited sentences said something none of those pages supports, and {misattribution_partial_pct} added a detail they don't state. An AI judge did the checking. In a blind check of {misattribution_human_items} sentences, the project's author put it at about {misattribution_human_pct}. A second independent check has not been done yet."
         },
         {
           "alias": "calibration",

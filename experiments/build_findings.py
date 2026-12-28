@@ -246,6 +246,10 @@ def ctx_misattribution(f, L, A):
         c.update(low_pct=pct(lo["rate"], 1), partial_pct=pct(P["rate"]),
                  partial_n=str(r0(P["rate"] * 100)), partial_ci=span(P["ci"]),
                  high_n=str(r0(lo["rate"] * 100) + r0(P["rate"] * 100)))
+    if "human" in d:
+        H = d["human"]
+        c.update(human_items=str(H["items"]), human_pct=pct(H["rate"], 1),
+                 human_ci=f"{H['ci'][0] * 100:.1f}% to {H['ci'][1] * 100:.1f}%")
     if "superseded" in d:
         old = sorted(d["superseded"]["judges"], key=lambda j: j["rate"])
         c.update(old_low_pct=pct(old[0]["rate"]), old_high_pct=pct(old[-1]["rate"]))

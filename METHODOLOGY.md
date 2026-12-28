@@ -248,6 +248,25 @@ conclusion are missing data, not a guess; and a second judge from a different ve
 reproduce the result before it is published. Absolute C1/C2 levels are judge-relative —
 report the contrast, and report both judges.
 
+**Judge scope.** A sentence that cites several pages is judged against all of them together
+(`judge_fidelity.py --scope cited`), with each passage labelled by the number the answer
+used; it is supported if each assertion is backed by at least one cited page. Judging it
+against the target page alone counts a claim drawn from another cited page as unsupported,
+and inflated the first published misattribution figure several times over (kwstuff-v3 report,
+correction of 2026-12-27). A sentence whose only assertion is that the sources lack some
+information, when they do lack it, is labelled NO_CLAIM and left out of the denominator.
+
+**Human check.** A judge-model figure is checked against blind human labels on a
+stratified subsample: every item the judge called NOT_SUPPORTED, plus fixed numbers from
+each other label and from the truncated items, weighted back to the full sample
+(`handcheck_fidelity.py`). The checker sees the sentence and its cited pages, never the
+judge's label. Report the human rate with its interval, the agreement with the judge
+(exact and Cohen's κ), and who checked. Two independent checkers are the standard; the
+kwstuff-v3 correction so far has one, the project's author, and says so. That correction
+was also published with one judge, because the second judge used in 2026 is no longer
+served; the blind human check stands in for that second judge until a second checker
+is found.
+
 #### Group D — Confounds that must be measured, not assumed away
 
 **D1. Position Sensitivity Index (PSI)**
